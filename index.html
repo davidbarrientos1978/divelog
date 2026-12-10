@@ -1,1140 +1,1160 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="it">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="theme-color" content="#07192d" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="DeepLog" />
-<title>DeepLog — Bitácora de Buceo</title>
-<style>
-  :root {
-    --bg: #05111e;
-    --bg-elev: #0a1d33;
-    --card: #0d2440;
-    --card-2: #122f52;
-    --border: rgba(125, 211, 252, 0.14);
-    --border-strong: rgba(56, 189, 248, 0.34);
-    --text: #f0f9ff;
-    --muted: #8cb3cf;
-    --accent: #0ea5e9;
-    --accent-2: #2dd4bf;
-    --accent-glow: rgba(14, 165, 233, 0.25);
-    --danger: #fb7185;
-    --warn: #fbbf24;
-    --ok: #34d399;
-    --radius: 18px;
-    --radius-sm: 12px;
-    --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-  }
-
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-  html, body {
-    margin: 0;
-    padding: 0;
-    background: radial-gradient(circle at top right, #0b2949 0%, var(--bg) 58%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  .app {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 16px 16px 104px;
-  }
-
-  /* Header */
-  .topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 2px 16px;
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .brand-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #0284c7, #14b8a6);
-    display: grid;
-    place-items: center;
-    box-shadow: 0 8px 20px rgba(20, 184, 166, 0.28);
-    flex-shrink: 0;
-  }
-
-  .brand h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 750;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-  }
-
-  .brand p {
-    margin: 3px 0 0;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-
-  .top-actions {
-    display: flex;
-    gap: 8px;
-  }
-
-  .icon-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 12px;
-    padding: 9px 12px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
-  }
-
-  .icon-btn:active { transform: scale(0.96); }
-  .icon-btn:hover { border-color: var(--border-strong); background: var(--card-2); }
-
-  /* Stats Grid */
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  @media (min-width: 560px) {
-    .stats-grid { grid-template-columns: repeat(4, 1fr); }
-  }
-
-  .stat-card {
-    background: linear-gradient(160deg, rgba(16, 42, 74, 0.92), rgba(9, 25, 45, 0.92));
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px;
-    box-shadow: var(--shadow);
-  }
-
-  .stat-label {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--muted);
-    font-weight: 650;
-  }
-
-  .stat-value {
-    margin-top: 6px;
-    font-size: 1.45rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    color: var(--text);
-  }
-
-  .stat-value span {
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--accent-2);
-    margin-left: 3px;
-  }
-
-  .stat-sub {
-    margin-top: 4px;
-    font-size: 0.72rem;
-    color: var(--muted);
-  }
-
-  /* Search & Filter */
-  .toolbar {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
-
-  .search-wrap {
-    position: relative;
-    flex: 1;
-  }
-
-  .search-input {
-    width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: var(--radius-sm);
-    padding: 11px 14px 11px 36px;
-    font-size: 0.9rem;
-    outline: none;
-  }
-
-  .search-input:focus { border-color: var(--accent); }
-  .search-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    font-size: 0.9rem;
-    pointer-events: none;
-  }
-
-  .select-filter {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: var(--radius-sm);
-    padding: 0 12px;
-    font-size: 0.84rem;
-    font-weight: 600;
-    outline: none;
-  }
-
-  /* Dive Cards */
-  .dive-list {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .dive-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    box-shadow: var(--shadow);
-    transition: border-color 0.15s ease, transform 0.12s ease;
-  }
-
-  .dive-card:hover { border-color: var(--border-strong); }
-
-  .dive-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .dive-num {
-    display: inline-block;
-    background: rgba(14, 165, 233, 0.16);
-    color: #7dd3fc;
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    font-size: 0.72rem;
-    font-weight: 750;
-    padding: 3px 8px;
-    border-radius: 999px;
-    margin-bottom: 6px;
-  }
-
-  .dive-title {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 700;
-  }
-
-  .dive-date {
-    font-size: 0.78rem;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .dive-metrics {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 8px;
-    margin-top: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
-  }
-
-  @media (max-width: 440px) {
-    .dive-metrics { grid-template-columns: repeat(2, 1fr); }
-  }
-
-  .metric-box {
-    background: rgba(5, 17, 30, 0.45);
-    border-radius: 10px;
-    padding: 8px 10px;
-  }
-
-  .metric-k { font-size: 0.68rem; color: var(--muted); }
-  .metric-v { font-size: 0.92rem; font-weight: 700; margin-top: 2px; }
-
-  .tags-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 12px;
-  }
-
-  .tag {
-    font-size: 0.72rem;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: rgba(45, 212, 191, 0.12);
-    color: #5eead4;
-    border: 1px solid rgba(45, 212, 191, 0.25);
-    font-weight: 600;
-  }
-
-  .tag.neutral {
-    background: rgba(148, 163, 184, 0.12);
-    color: #cbd5e1;
-    border-color: rgba(148, 163, 184, 0.22);
-  }
-
-  .dive-notes {
-    margin: 10px 0 0;
-    font-size: 0.85rem;
-    line-height: 1.45;
-    color: #d6ecfa;
-  }
-
-  .card-actions {
-    display: flex;
-    gap: 8px;
-  }
-
-  .mini-btn {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: 9px;
-    padding: 6px 9px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .mini-btn:hover { color: var(--text); border-color: var(--border-strong); }
-  .mini-btn.del:hover { color: var(--danger); border-color: rgba(251, 113, 133, 0.45); }
-
-  /* Empty State */
-  .empty {
-    text-align: center;
-    padding: 44px 20px;
-    background: var(--card);
-    border: 1px dashed var(--border-strong);
-    border-radius: var(--radius);
-    color: var(--muted);
-  }
-
-  /* Floating Add Button */
-  .fab {
-    position: fixed;
-    right: 20px;
-    bottom: 22px;
-    background: linear-gradient(135deg, #0284c7, #0d9488);
-    color: white;
-    border: none;
-    border-radius: 999px;
-    padding: 15px 22px;
-    font-size: 0.95rem;
-    font-weight: 750;
-    box-shadow: 0 12px 28px rgba(13, 148, 136, 0.42);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    z-index: 30;
-    transition: transform 0.14s ease;
-  }
-
-  .fab:active { transform: scale(0.96); }
-
-  /* Modal / Sheet */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(2, 9, 18, 0.78);
-    backdrop-filter: blur(6px);
-    display: none;
-    align-items: flex-end;
-    justify-content: center;
-    z-index: 60;
-    padding: 0;
-  }
-
-  @media (min-width: 600px) {
-    .modal-backdrop { align-items: center; padding: 16px; }
-  }
-
-  .modal-backdrop.open { display: flex; }
-
-  .modal {
-    width: 100%;
-    max-width: 620px;
-    max-height: 92vh;
-    overflow-y: auto;
-    background: var(--bg-elev);
-    border: 1px solid var(--border-strong);
-    border-radius: 22px 22px 0 0;
-    padding: 20px 18px 28px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  }
-
-  @media (min-width: 600px) {
-    .modal { border-radius: 22px; padding: 24px; }
-  }
-
-  .modal-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
-  .modal-head h2 {
-    margin: 0;
-    font-size: 1.15rem;
-    font-weight: 750;
-  }
-
-  .close-btn {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    width: 34px;
-    height: 34px;
-    border-radius: 10px;
-    font-size: 1.1rem;
-    cursor: pointer;
-  }
-
-  .form-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-
-  .full { grid-column: 1 / -1; }
-
-  label {
-    display: block;
-    font-size: 0.76rem;
-    font-weight: 650;
-    color: var(--muted);
-    margin-bottom: 5px;
-  }
-
-  input, select, textarea {
-    width: 100%;
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
-    font-size: 0.9rem;
-    font-family: inherit;
-    outline: none;
-  }
-
-  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-  textarea { min-height: 76px; resize: vertical; }
-
-  .calc-banner {
-    margin-top: 12px;
-    background: rgba(14, 165, 233, 0.12);
-    border: 1px solid rgba(56, 189, 248, 0.28);
-    border-radius: var(--radius-sm);
-    padding: 11px 14px;
-    font-size: 0.82rem;
-    color: #bae6fd;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .species-picker {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 6px;
-  }
-
-  .chip-toggle {
-    background: var(--card);
-    border: 1px solid var(--border);
-    color: var(--muted);
-    border-radius: 999px;
-    padding: 5px 11px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
-
-  .chip-toggle.active {
-    background: rgba(45, 212, 191, 0.2);
-    border-color: var(--accent-2);
-    color: #99f6e4;
-  }
-
-  .modal-footer {
-    display: flex;
-    gap: 10px;
-    margin-top: 18px;
-  }
-
-  .btn-primary {
-    flex: 1;
-    background: linear-gradient(135deg, #0284c7, #0d9488);
-    color: white;
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 13px 16px;
-    font-size: 0.92rem;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  .btn-secondary {
-    background: var(--card);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 13px 16px;
-    font-size: 0.88rem;
-    font-weight: 650;
-    cursor: pointer;
-  }
-
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 86px;
-    transform: translateX(-50%) translateY(20px);
-    background: #0f2942;
-    color: var(--text);
-    border: 1px solid var(--border-strong);
-    padding: 10px 16px;
-    border-radius: 999px;
-    font-size: 0.82rem;
-    font-weight: 650;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-    z-index: 90;
-    white-space: nowrap;
-  }
-
-  .toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07192c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="DeepLog" />
+  <title>DeepLog — Diario di Immersioni</title>
+  <style>
+    :root {
+      --bg: #05111e;
+      --bg-elev: #0a1d33;
+      --card: #0d2440;
+      --card-2: #122f52;
+      --border: rgba(125, 211, 252, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #eef6ff;
+      --muted: #8fb3d4;
+      --accent: #22d3ee;
+      --accent-2: #0284c7;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #fb7185;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+      --radius-sm: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 15% 0%, rgba(14, 165, 233, 0.18), transparent 45%),
+        radial-gradient(circle at 85% 10%, rgba(34, 211, 238, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .app {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px 96px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(13, 36, 64, 0.92), rgba(7, 25, 44, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #031322;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 6px 18px rgba(34, 211, 238, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover, .btn:hover {
+      border-color: var(--border-strong);
+      background: #173b66;
+    }
+
+    button:active, .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0ea5e9);
+      color: #031525;
+      border: none;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.32);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #38e8ff, #38bdf8);
+    }
+
+    .btn-danger {
+      background: rgba(251, 113, 133, 0.12);
+      border-color: rgba(251, 113, 133, 0.3);
+      color: #fecdd3;
+    }
+
+    .btn-danger:hover {
+      background: rgba(251, 113, 133, 0.22);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--muted);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .stats {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .stat-value {
+      font-size: 1.42rem;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--accent);
+    }
+
+    .stat-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .filters {
+        grid-template-columns: 1.6fr 1fr 1fr;
+      }
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .dive-list {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .dive-card {
+      background: linear-gradient(180deg, rgba(13, 36, 64, 0.95), rgba(10, 29, 51, 0.95));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s ease;
+    }
+
+    .dive-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .dive-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .dive-num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.5px;
+    }
+
+    .dive-site {
+      margin: 2px 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .dive-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      white-space: nowrap;
+    }
+
+    .badge.muted {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 540px) {
+      .metrics {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric {
+      background: rgba(5, 17, 30, 0.55);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .metric span {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .metric strong {
+      font-size: 0.94rem;
+      color: var(--text);
+    }
+
+    .dive-notes {
+      margin: 10px 0 0;
+      font-size: 0.88rem;
+      color: #cfe4f7;
+      white-space: pre-line;
+    }
+
+    .dive-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(125, 211, 252, 0.08);
+    }
+
+    .dive-tags {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .dive-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 44px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      margin-top: 16px;
+    }
+
+    .empty h2 {
+      margin: 0 0 6px;
+      font-size: 1.1rem;
+    }
+
+    .empty p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 30;
+      border-radius: 999px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      box-shadow: 0 12px 28px rgba(2, 132, 199, 0.45);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 16, 0.76);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.12rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 540px) {
+      .form-grid.two {
+        grid-template-columns: 1fr 1fr;
+      }
+      .form-grid.three {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%) translateY(16px);
+      background: #0b2948;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 12px;
+      text-align: center;
+    }
+  </style>
 </head>
 <body>
   <div class="app">
-    <header class="topbar">
+    <header>
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/>
-            <path d="M2 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3.5-2 5-1"/>
-            <circle cx="17" cy="6" r="2.2"/>
-          </svg>
-        </div>
+        <div class="logo" aria-hidden="true">⚓</div>
         <div>
           <h1>DeepLog</h1>
-          <p>Bitácora de buceo · Guardado local offline</p>
+          <p>Diario di immersioni • Salvataggio locale e offline</p>
         </div>
       </div>
-
-      <div class="top-actions">
-        <button class="icon-btn" id="btnExportJson" title="Exportar copia de seguridad JSON">⬇ JSON</button>
-        <button class="icon-btn" id="btnExportCsv" title="Exportar tabla CSV">CSV</button>
-        <button class="icon-btn" id="btnImportTrigger" title="Importar copia de seguridad">⬆</button>
-        <input type="file" id="importFile" accept=".json,application/json" style="display:none" />
+      <div class="toolbar">
+        <button type="button" id="btnExportJson" title="Esporta backup JSON">⬇ JSON</button>
+        <button type="button" id="btnExportCsv" title="Esporta CSV per Excel">CSV</button>
+        <button type="button" id="btnImportTrigger" title="Importa backup JSON">⬆ Importa</button>
+        <input type="file" id="importFile" accept=".json,application/json" hidden />
       </div>
     </header>
 
-    <section class="stats-grid" id="statsGrid">
-      <div class="stat-card">
-        <div class="stat-label">Inmersiones</div>
+    <section class="stats" aria-label="Statistiche">
+      <div class="stat">
+        <div class="stat-label">Immersioni</div>
         <div class="stat-value" id="statCount">0</div>
-        <div class="stat-sub" id="statLastDate">Sin registros aún</div>
+        <div class="stat-sub" id="statLastDate">Nessuna registrazione</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Tiempo total</div>
-        <div class="stat-value" id="statHours">0.0<span>h</span></div>
-        <div class="stat-sub" id="statMinutes">0 min en fondo</div>
+      <div class="stat">
+        <div class="stat-label">Tempo totale</div>
+        <div class="stat-value" id="statTime">0 min</div>
+        <div class="stat-sub" id="statAvgTime">Media: 0 min</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Prof. máxima</div>
-        <div class="stat-value" id="statMaxDepth">0<span>m</span></div>
+      <div class="stat">
+        <div class="stat-label">Profondità max</div>
+        <div class="stat-value" id="statMaxDepth">0 m</div>
         <div class="stat-sub" id="statAvgDepth">Media: 0 m</div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">SAC medio</div>
-        <div class="stat-value" id="statSac">—<span>L/m</span></div>
-        <div class="stat-sub">Consumo en superficie</div>
+      <div class="stat">
+        <div class="stat-label">Temp. acqua min</div>
+        <div class="stat-value" id="statMinTemp">—</div>
+        <div class="stat-sub" id="statSites">0 siti unici</div>
       </div>
     </section>
 
-    <div class="toolbar">
-      <div class="search-wrap">
-        <span class="search-icon">🔍</span>
-        <input class="search-input" id="searchInput" type="search" placeholder="Buscar lugar, especie o nota..." />
-      </div>
-      <select class="select-filter" id="typeFilter" aria-label="Filtrar por tipo de inmersión">
-        <option value="all">Todo tipo</option>
-        <option value="Recreativa">Recreativa</option>
-        <option value="Nocturna">Nocturna</option>
-        <option value="Pecio">Pecio</option>
-        <option value="Corriente">Corriente</option>
+    <section class="filters" aria-label="Filtri">
+      <input type="search" id="searchInput" placeholder="Cerca località, specie o note..." />
+      <select id="typeFilter" aria-label="Filtra per tipo">
+        <option value="">Tutti i tipi</option>
+        <option value="Ricreativa">Ricreativa</option>
+        <option value="Notturna">Notturna</option>
+        <option value="Relitto">Relitto</option>
+        <option value="Parete / Corrente">Parete / Corrente</option>
         <option value="Nitrox">Nitrox</option>
+        <option value="Addestramento">Addestramento</option>
       </select>
-    </div>
+      <select id="sortSelect" aria-label="Ordina per">
+        <option value="date_desc">Più recenti prima</option>
+        <option value="date_asc">Più vecchie prima</option>
+        <option value="depth_desc">Profondità maggiore</option>
+        <option value="duration_desc">Durata maggiore</option>
+      </select>
+    </section>
 
-    <main class="dive-list" id="diveList"></main>
+    <main id="diveList" class="dive-list"></main>
+
+    <p class="hint">
+      I dati vengono salvati sul tuo dispositivo. Esporta regolarmente un file JSON come backup.
+    </p>
   </div>
 
-  <button class="fab" id="btnOpenNew">＋ Nueva inmersión</button>
+  <button type="button" class="btn btn-primary fab" id="btnNewDive">＋ Nuova immersione</button>
 
-  <!-- Modal Nueva / Editar -->
   <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal">
-      <div class="modal-head">
-        <h2 id="modalTitle">Registrar inmersión</h2>
-        <button class="close-btn" id="btnCloseModal" aria-label="Cerrar">✕</button>
+      <div class="modal-header">
+        <h2 id="modalTitle">Nuova immersione</h2>
+        <button type="button" class="btn-ghost" id="btnCloseModal" aria-label="Chiudi">✕</button>
       </div>
 
       <form id="diveForm">
-        <input type="hidden" id="editId" />
-        <div class="form-grid">
-          <div>
-            <label for="date">Fecha</label>
+        <input type="hidden" id="diveId" />
+
+        <div class="form-grid two">
+          <div class="field">
+            <label for="date">Data *</label>
             <input type="date" id="date" required />
           </div>
-          <div>
-            <label for="diveType">Tipo</label>
-            <select id="diveType">
-              <option value="Recreativa">Recreativa</option>
-              <option value="Nocturna">Nocturna</option>
-              <option value="Pecio">Pecio</option>
-              <option value="Corriente">Corriente</option>
-              <option value="Nitrox">Nitrox</option>
-            </select>
-          </div>
-
-          <div class="full">
-            <label for="site">Lugar / Punto de inmersión</label>
-            <input type="text" id="site" placeholder="Ej. Punta del Vapor, Islas Medas" required />
-          </div>
-
-          <div>
-            <label for="maxDepth">Profundidad máx. (m)</label>
-            <input type="number" id="maxDepth" step="0.1" min="1" max="300" placeholder="24" required />
-          </div>
-          <div>
-            <label for="duration">Duración fondo (min)</label>
-            <input type="number" id="duration" min="1" max="600" placeholder="45" required />
-          </div>
-
-          <div>
-            <label for="tankVolume">Botella (Litros)</label>
-            <input type="number" id="tankVolume" step="0.5" min="3" max="40" value="12" />
-          </div>
-          <div>
-            <label for="gasMix">Mezcla (% O₂)</label>
-            <input type="number" id="gasMix" min="21" max="100" value="21" />
-          </div>
-
-          <div>
-            <label for="startBar">Presión inicio (bar)</label>
-            <input type="number" id="startBar" min="0" max="350" placeholder="205" />
-          </div>
-          <div>
-            <label for="endBar">Presión fin (bar)</label>
-            <input type="number" id="endBar" min="0" max="350" placeholder="55" />
-          </div>
-
-          <div>
-            <label for="waterTemp">Temperatura agua (°C)</label>
-            <input type="number" id="waterTemp" step="0.5" min="-2" max="40" placeholder="19" />
-          </div>
-          <div>
-            <label for="visibility">Visibilidad (m)</label>
-            <input type="number" id="visibility" min="0" max="100" placeholder="15" />
-          </div>
-
-          <div>
-            <label for="suit">Traje</label>
-            <input type="text" id="suit" placeholder="Húmedo 5mm / Semiseco / Seco" value="Húmedo 5mm" />
-          </div>
-          <div>
-            <label for="weights">Lastre (kg)</label>
-            <input type="number" id="weights" step="0.5" min="0" max="40" placeholder="4" />
-          </div>
-
-          <div class="full">
-            <label>Vida marina destacada</label>
-            <div class="species-picker" id="speciesPicker"></div>
-          </div>
-
-          <div class="full">
-            <label for="notes">Notas, compañero/a o centro de buceo</label>
-            <textarea id="notes" placeholder="Corriente suave al final, banco de espetones, buen trim..."></textarea>
+          <div class="field">
+            <label for="site">Località / Sito di immersione *</label>
+            <input type="text" id="site" placeholder="Es. Scoglio della Formica" required />
           </div>
         </div>
 
-        <div class="calc-banner" id="calcPreview">
-          <span>Consumo estimado: <strong>—</strong></span>
-          <span>SAC estimado: <strong>—</strong></span>
+        <div class="form-grid two" style="margin-top: 12px;">
+          <div class="field">
+            <label for="location">Città / Zona / Paese</label>
+            <input type="text" id="location" placeholder="Es. Portofino, Italia" />
+          </div>
+          <div class="field">
+            <label for="diveType">Tipo di immersione</label>
+            <select id="diveType">
+              <option value="Ricreativa">Ricreativa</option>
+              <option value="Notturna">Notturna</option>
+              <option value="Relitto">Relitto</option>
+              <option value="Parete / Corrente">Parete / Corrente</option>
+              <option value="Nitrox">Nitrox</option>
+              <option value="Addestramento">Addestramento</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid three" style="margin-top: 12px;">
+          <div class="field">
+            <label for="maxDepth">Profondità max (m) *</label>
+            <input type="number" id="maxDepth" step="0.1" min="0" max="300" placeholder="Es. 24.5" required />
+          </div>
+          <div class="field">
+            <label for="duration">Durata (min) *</label>
+            <input type="number" id="duration" min="1" max="999" placeholder="Es. 48" required />
+          </div>
+          <div class="field">
+            <label for="waterTemp">Temp. acqua (°C)</label>
+            <input type="number" id="waterTemp" step="0.5" min="-2" max="40" placeholder="Es. 19" />
+          </div>
+        </div>
+
+        <div class="form-grid three" style="margin-top: 12px;">
+          <div class="field">
+            <label for="gas">Miscela / Gas</label>
+            <input type="text" id="gas" placeholder="Aria o EAN32" value="Aria" />
+          </div>
+          <div class="field">
+            <label for="barStart">Pressione iniziale (bar)</label>
+            <input type="number" id="barStart" min="0" max="350" placeholder="Es. 200" />
+          </div>
+          <div class="field">
+            <label for="barEnd">Pressione finale (bar)</label>
+            <input type="number" id="barEnd" min="0" max="350" placeholder="Es. 50" />
+          </div>
+        </div>
+
+        <div class="form-grid two" style="margin-top: 12px;">
+          <div class="field">
+            <label for="visibility">Visibilità (m)</label>
+            <input type="number" id="visibility" min="0" max="100" placeholder="Es. 15" />
+          </div>
+          <div class="field">
+            <label for="buddy">Compagno / Centro</label>
+            <input type="text" id="buddy" placeholder="Nome o diving center" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-top: 12px;">
+          <label for="notes">Note, vita marina e osservazioni</label>
+          <textarea id="notes" placeholder="Cernie, murene, corrente, assetto, sensazioni..."></textarea>
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn-secondary" id="btnCancel">Cancelar</button>
-          <button type="submit" class="btn-primary" id="btnSaveDive">Guardar inmersión</button>
+          <button type="button" class="btn-ghost" id="btnCancel">Annulla</button>
+          <button type="submit" class="btn btn-primary">Salva immersione</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script>
-(() => {
-  const STORAGE_KEY = "deeplog_dives_v1";
-  const SPECIES_OPTIONS = [
-    "Mero", "Morena", "Pulpo", "Chucho / Raya", "Barracuda / Espetón",
-    "Tortuga", "Tiburón", "Caballito de mar", "Nudibranquio", "Banco de sargos"
-  ];
+  <script>
+    const STORAGE_KEY = "deeplog_dives_v1";
 
-  const SAMPLE_DIVES = [
-    {
-      id: "sample-1",
-      date: "2026-08-14",
-      diveType: "Recreativa",
-      site: "Meda Petita — Islas Medas",
-      maxDepth: 22.4,
-      duration: 48,
-      tankVolume: 12,
-      gasMix: 21,
-      startBar: 205,
-      endBar: 55,
-      waterTemp: 21,
-      visibility: 18,
-      suit: "Húmedo 5mm",
-      weights: 4,
-      species: ["Mero", "Morena", "Banco de sargos"],
-      notes: "Agua muy limpia y poca corriente. Meros enormes descansando bajo la piedra."
-    },
-    {
-      id: "sample-2",
-      date: "2026-09-03",
-      diveType: "Corriente",
-      site: "El Bajón — Mar de las Calmas, El Hierro",
-      maxDepth: 29.0,
-      duration: 41,
-      tankVolume: 15,
-      gasMix: 32,
-      startBar: 200,
-      endBar: 60,
-      waterTemp: 22.5,
-      visibility: 28,
-      suit: "Húmedo 5mm",
-      weights: 3,
-      species: ["Chucho / Raya", "Barracuda / Espetón"],
-      notes: "Visibilidad increíble. Pasada con nitrox 32% disfrutando del azul."
-    },
-    {
-      id: "sample-3",
-      date: "2026-10-11",
-      diveType: "Recreativa",
-      site: "Santa Rosa Wall — Cozumel",
-      maxDepth: 25.5,
-      duration: 46,
-      tankVolume: 11.1,
-      gasMix: 21,
-      startBar: 207,
-      endBar: 50,
-      waterTemp: 28,
-      visibility: 30,
-      suit: "Rashguard / Corto 3mm",
-      weights: 2,
-      species: ["Tortuga", "Nudibranquio"],
-      notes: "Pared vertical llena de esponjas y gorgonias. Tortuga carey cruzando a media agua."
-    }
-  ];
-
-  let dives = [];
-  let selectedSpecies = new Set();
-
-  const $ = (id) => document.getElementById(id);
-
-  function loadDives() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw === null) {
-        dives = [...SAMPLE_DIVES];
-        saveDives();
-      } else {
-        dives = JSON.parse(raw);
+    const SAMPLE_DIVES = [
+      {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 1),
+        date: "2026-08-14",
+        site: "Secca del Corallo",
+        location: "Elba, Italia",
+        diveType: "Ricreativa",
+        maxDepth: 22.4,
+        duration: 46,
+        waterTemp: 21,
+        gas: "Aria",
+        barStart: 205,
+        barEnd: 55,
+        visibility: 18,
+        buddy: "Giulia R.",
+        notes: "Acqua limpida, banchi di castagnole, una cernia bruna tranquilla sotto una sporgenza e leggera corrente sul fondo."
+      },
+      {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 2),
+        date: "2026-08-15",
+        site: "Relitto del Cargo",
+        location: "Argentarola, Italia",
+        diveType: "Relitto",
+        maxDepth: 28.0,
+        duration: 39,
+        waterTemp: 18,
+        gas: "EAN32",
+        barStart: 200,
+        barEnd: 60,
+        visibility: 14,
+        buddy: "Marco B.",
+        notes: "Ottima visibilità sulla poppa. Avvistate due murene, saraghi e polpi lungo la murata."
+      },
+      {
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + 3),
+        date: "2026-08-16",
+        site: "Baia delle Stelle Notturna",
+        location: "Ustica, Italia",
+        diveType: "Notturna",
+        maxDepth: 14.2,
+        duration: 54,
+        waterTemp: 23,
+        gas: "Aria",
+        barStart: 210,
+        barEnd: 65,
+        visibility: 12,
+        buddy: "Giulia R.",
+        notes: "Ingresso facile da riva. Ricca attività notturna: gamberetti, nudibranchi, un polpo a caccia e plancton bioluminescente."
       }
-    } catch {
-      dives = [...SAMPLE_DIVES];
-    }
-  }
+    ];
 
-  function saveDives() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(dives));
-  }
+    let dives = [];
 
-  function showToast(msg) {
-    const t = $("toast");
-    t.textContent = msg;
-    t.classList.add("show");
-    clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => t.classList.remove("show"), 2400);
-  }
-
-  function calcSac(dive) {
-    const vol = Number(dive.tankVolume);
-    const b1 = Number(dive.startBar);
-    const b2 = Number(dive.endBar);
-    const mins = Number(dive.duration);
-    const depth = Number(dive.maxDepth);
-    if (!vol || !mins || !depth || isNaN(b1) || isNaN(b2) || b1 <= b2) return null;
-    const usedBars = b1 - b2;
-    const totalLiters = usedBars * vol;
-    const avgDepth = depth * 0.75; // aproximación práctica en inmersión perfil estándar
-    const ata = 1 + avgDepth / 10;
-    const sac = totalLiters / (mins * ata);
-    return { usedBars, totalLiters, sac };
-  }
-
-  function renderStats() {
-    const count = dives.length;
-    $("statCount").textContent = count;
-
-    if (!count) {
-      $("statLastDate").textContent = "Sin registros aún";
-      $("statHours").innerHTML = `0.0<span>h</span>`;
-      $("statMinutes").textContent = "0 min en fondo";
-      $("statMaxDepth").innerHTML = `0<span>m</span>`;
-      $("statAvgDepth").textContent = "Media: 0 m";
-      $("statSac").innerHTML = `—<span>L/m</span>`;
-      return;
-    }
-
-    const sortedByDate = [...dives].sort((a, b) => b.date.localeCompare(a.date));
-    $("statLastDate").textContent = `Última: ${sortedByDate[0].date}`;
-
-    const totalMins = dives.reduce((acc, d) => acc + (Number(d.duration) || 0), 0);
-    $("statHours").innerHTML = `${(totalMins / 60).toFixed(1)}<span>h</span>`;
-    $("statMinutes").textContent = `${totalMins} min en fondo`;
-
-    const maxDepth = Math.max(...dives.map((d) => Number(d.maxDepth) || 0));
-    const avgDepth = dives.reduce((acc, d) => acc + (Number(d.maxDepth) || 0), 0) / count;
-    $("statMaxDepth").innerHTML = `${maxDepth.toFixed(1).replace(/\.0$/, "")}<span>m</span>`;
-    $("statAvgDepth").textContent = `Media: ${avgDepth.toFixed(1)} m`;
-
-    const sacs = dives.map(calcSac).filter(Boolean).map((x) => x.sac);
-    if (sacs.length) {
-      const avgSac = sacs.reduce((a, b) => a + b, 0) / sacs.length;
-      $("statSac").innerHTML = `${avgSac.toFixed(1)}<span>L/m</span>`;
-    } else {
-      $("statSac").innerHTML = `—<span>L/m</span>`;
-    }
-  }
-
-  function escapeHtml(str = "") {
-    return String(str).replace(/[&<>"']/g, (m) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[m]));
-  }
-
-  function renderList() {
-    const q = $("searchInput").value.trim().toLowerCase();
-    const type = $("typeFilter").value;
-
-    const ordered = [...dives].sort((a, b) => b.date.localeCompare(a.date));
-    const filtered = ordered.filter((d) => {
-      const matchesType = type === "all" || d.diveType === type;
-      if (!matchesType) return false;
-      if (!q) return true;
-      const haystack = [
-        d.site, d.notes, d.suit, d.diveType, ...(d.species || [])
-      ].join(" ").toLowerCase();
-      return haystack.includes(q);
-    });
-
-    const list = $("diveList");
-    if (!filtered.length) {
-      list.innerHTML = `
-        <div class="empty">
-          <p style="font-size:1rem;font-weight:700;color:var(--text);margin:0 0 6px;">No hay inmersiones que coincidan</p>
-          <p style="margin:0;font-size:0.86rem;">Pulsa <strong>＋ Nueva inmersión</strong> para añadir un registro o limpia el filtro.</p>
-        </div>`;
-      return;
-    }
-
-    list.innerHTML = filtered.map((d) => {
-      const chronologicalIndex = ordered.length - ordered.findIndex((item) => item.id === d.id);
-      const sacInfo = calcSac(d);
-      const airText = sacInfo
-        ? `${sacInfo.sac.toFixed(1)} L/m (${sacInfo.usedBars} bar)`
-        : (d.startBar && d.endBar ? `${d.startBar} → ${d.endBar} bar` : "—");
-
-      const speciesTags = (d.species || []).map((sp) => `<span class="tag">${escapeHtml(sp)}</span>`).join("");
-      const metaTags = [
-        d.diveType ? `<span class="tag neutral">${escapeHtml(d.diveType)}</span>` : "",
-        d.gasMix && Number(d.gasMix) > 21 ? `<span class="tag neutral">EAN${escapeHtml(d.gasMix)}</span>` : "",
-        d.waterTemp ? `<span class="tag neutral">${escapeHtml(d.waterTemp)}°C</span>` : "",
-        d.visibility ? `<span class="tag neutral">Vis. ${escapeHtml(d.visibility)}m</span>` : "",
-        d.suit ? `<span class="tag neutral">${escapeHtml(d.suit)}</span>` : ""
-      ].filter(Boolean).join("");
-
-      return `
-        <article class="dive-card">
-          <div class="dive-top">
-            <div>
-              <span class="dive-num">INMERSIÓN #${chronologicalIndex}</span>
-              <h3 class="dive-title">${escapeHtml(d.site)}</h3>
-              <div class="dive-date">${escapeHtml(d.date)}</div>
-            </div>
-            <div class="card-actions">
-              <button class="mini-btn" onclick="window.__editDive('${d.id}')">Editar</button>
-              <button class="mini-btn del" onclick="window.__deleteDive('${d.id}')">Borrar</button>
-            </div>
-          </div>
-
-          <div class="dive-metrics">
-            <div class="metric-box">
-              <div class="metric-k">Prof. máx.</div>
-              <div class="metric-v">${escapeHtml(d.maxDepth)} m</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-k">Tiempo</div>
-              <div class="metric-v">${escapeHtml(d.duration)} min</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-k">Botella</div>
-              <div class="metric-v">${escapeHtml(d.tankVolume || 12)} L</div>
-            </div>
-            <div class="metric-box">
-              <div class="metric-k">Consumo / SAC</div>
-              <div class="metric-v">${escapeHtml(airText)}</div>
-            </div>
-          </div>
-
-          ${(speciesTags || metaTags) ? `<div class="tags-row">${speciesTags}${metaTags}</div>` : ""}
-          ${d.notes ? `<p class="dive-notes">${escapeHtml(d.notes)}</p>` : ""}
-        </article>
-      `;
-    }).join("");
-  }
-
-  function renderSpeciesPicker() {
-    const wrap = $("speciesPicker");
-    wrap.innerHTML = SPECIES_OPTIONS.map((sp) => {
-      const active = selectedSpecies.has(sp) ? "active" : "";
-      return `<button type="button" class="chip-toggle ${active}" data-sp="${escapeHtml(sp)}">${escapeHtml(sp)}</button>`;
-    }).join("");
-
-    wrap.querySelectorAll(".chip-toggle").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const sp = btn.dataset.sp;
-        if (selectedSpecies.has(sp)) selectedSpecies.delete(sp);
-        else selectedSpecies.add(sp);
-        btn.classList.toggle("active");
-      });
-    });
-  }
-
-  function updateCalcPreview() {
-    const tempDive = {
-      tankVolume: $("tankVolume").value,
-      startBar: $("startBar").value,
-      endBar: $("endBar").value,
-      duration: $("duration").value,
-      maxDepth: $("maxDepth").value
-    };
-    const info = calcSac(tempDive);
-    if (!info) {
-      $("calcPreview").innerHTML = `
-        <span>Consumo estimado: <strong>—</strong></span>
-        <span>SAC estimado: <strong>—</strong></span>`;
-      return;
-    }
-    $("calcPreview").innerHTML = `
-      <span>Consumo estimado: <strong>${info.usedBars} bar (${Math.round(info.totalLiters)} L)</strong></span>
-      <span>SAC estimado: <strong>${info.sac.toFixed(1)} L/min</strong></span>`;
-  }
-
-  function openModal(dive = null) {
-    $("diveForm").reset();
-    selectedSpecies = new Set();
-
-    if (dive) {
-      $("modalTitle").textContent = "Editar inmersión";
-      $("editId").value = dive.id;
-      $("date").value = dive.date || "";
-      $("diveType").value = dive.diveType || "Recreativa";
-      $("site").value = dive.site || "";
-      $("maxDepth").value = dive.maxDepth || "";
-      $("duration").value = dive.duration || "";
-      $("tankVolume").value = dive.tankVolume ?? 12;
-      $("gasMix").value = dive.gasMix ?? 21;
-      $("startBar").value = dive.startBar ?? "";
-      $("endBar").value = dive.endBar ?? "";
-      $("waterTemp").value = dive.waterTemp ?? "";
-      $("visibility").value = dive.visibility ?? "";
-      $("suit").value = dive.suit || "Húmedo 5mm";
-      $("weights").value = dive.weights ?? "";
-      $("notes").value = dive.notes || "";
-      (dive.species || []).forEach((s) => selectedSpecies.add(s));
-    } else {
-      $("modalTitle").textContent = "Registrar inmersión";
-      $("editId").value = "";
-      $("date").value = new Date().toISOString().slice(0, 10);
-      $("tankVolume").value = 12;
-      $("gasMix").value = 21;
-      $("suit").value = "Húmedo 5mm";
-    }
-
-    renderSpeciesPicker();
-    updateCalcPreview();
-    $("modalBackdrop").classList.add("open");
-  }
-
-  function closeModal() {
-    $("modalBackdrop").classList.remove("open");
-  }
-
-  window.__editDive = (id) => {
-    const found = dives.find((d) => d.id === id);
-    if (found) openModal(found);
-  };
-
-  window.__deleteDive = (id) => {
-    if (!confirm("¿Borrar esta inmersión de la bitácora?")) return;
-    dives = dives.filter((d) => d.id !== id);
-    saveDives();
-    renderStats();
-    renderList();
-    showToast("Inmersión eliminada");
-  };
-
-  $("diveForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const id = $("editId").value || `dive-${Date.now()}`;
-    const entry = {
-      id,
-      date: $("date").value,
-      diveType: $("diveType").value,
-      site: $("site").value.trim(),
-      maxDepth: Number($("maxDepth").value),
-      duration: Number($("duration").value),
-      tankVolume: Number($("tankVolume").value) || 12,
-      gasMix: Number($("gasMix").value) || 21,
-      startBar: $("startBar").value === "" ? null : Number($("startBar").value),
-      endBar: $("endBar").value === "" ? null : Number($("endBar").value),
-      waterTemp: $("waterTemp").value === "" ? null : Number($("waterTemp").value),
-      visibility: $("visibility").value === "" ? null : Number($("visibility").value),
-      suit: $("suit").value.trim(),
-      weights: $("weights").value === "" ? null : Number($("weights").value),
-      species: Array.from(selectedSpecies),
-      notes: $("notes").value.trim()
+    const els = {
+      diveList: document.getElementById("diveList"),
+      searchInput: document.getElementById("searchInput"),
+      typeFilter: document.getElementById("typeFilter"),
+      sortSelect: document.getElementById("sortSelect"),
+      statCount: document.getElementById("statCount"),
+      statLastDate: document.getElementById("statLastDate"),
+      statTime: document.getElementById("statTime"),
+      statAvgTime: document.getElementById("statAvgTime"),
+      statMaxDepth: document.getElementById("statMaxDepth"),
+      statAvgDepth: document.getElementById("statAvgDepth"),
+      statMinTemp: document.getElementById("statMinTemp"),
+      statSites: document.getElementById("statSites"),
+      modalBackdrop: document.getElementById("modalBackdrop"),
+      modalTitle: document.getElementById("modalTitle"),
+      diveForm: document.getElementById("diveForm"),
+      diveId: document.getElementById("diveId"),
+      date: document.getElementById("date"),
+      site: document.getElementById("site"),
+      location: document.getElementById("location"),
+      diveType: document.getElementById("diveType"),
+      maxDepth: document.getElementById("maxDepth"),
+      duration: document.getElementById("duration"),
+      waterTemp: document.getElementById("waterTemp"),
+      gas: document.getElementById("gas"),
+      barStart: document.getElementById("barStart"),
+      barEnd: document.getElementById("barEnd"),
+      visibility: document.getElementById("visibility"),
+      buddy: document.getElementById("buddy"),
+      notes: document.getElementById("notes"),
+      btnNewDive: document.getElementById("btnNewDive"),
+      btnCloseModal: document.getElementById("btnCloseModal"),
+      btnCancel: document.getElementById("btnCancel"),
+      btnExportJson: document.getElementById("btnExportJson"),
+      btnExportCsv: document.getElementById("btnExportCsv"),
+      btnImportTrigger: document.getElementById("btnImportTrigger"),
+      importFile: document.getElementById("importFile"),
+      toast: document.getElementById("toast")
     };
 
-    const existingIdx = dives.findIndex((d) => d.id === id);
-    if (existingIdx >= 0) dives[existingIdx] = entry;
-    else dives.push(entry);
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => els.toast.classList.remove("show"), 2400);
+    }
 
-    saveDives();
-    renderStats();
-    renderList();
-    closeModal();
-    showToast("Inmersión guardada");
-  });
-
-  ["tankVolume", "startBar", "endBar", "duration", "maxDepth"].forEach((id) => {
-    $(id).addEventListener("input", updateCalcPreview);
-  });
-
-  $("btnOpenNew").addEventListener("click", () => openModal(null));
-  $("btnCloseModal").addEventListener("click", closeModal);
-  $("btnCancel").addEventListener("click", closeModal);
-  $("modalBackdrop").addEventListener("click", (e) => {
-    if (e.target === $("modalBackdrop")) closeModal();
-  });
-
-  $("searchInput").addEventListener("input", renderList);
-  $("typeFilter").addEventListener("change", renderList);
-
-  $("btnExportJson").addEventListener("click", () => {
-    const blob = new Blob([JSON.stringify(dives, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `deeplog-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Copia JSON descargada");
-  });
-
-  $("btnExportCsv").addEventListener("click", () => {
-    const headers = ["Fecha", "Tipo", "Lugar", "ProfMax_m", "Duracion_min", "Botella_L", "O2_pct", "Inicio_bar", "Fin_bar", "Temp_C", "Vis_m", "Traje", "Lastre_kg", "Especies", "Notas"];
-    const rows = dives.map((d) => [
-      d.date, d.diveType, d.site, d.maxDepth, d.duration, d.tankVolume, d.gasMix,
-      d.startBar ?? "", d.endBar ?? "", d.waterTemp ?? "", d.visibility ?? "",
-      d.suit || "", d.weights ?? "", (d.species || []).join(" | "), d.notes || ""
-    ].map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","));
-    const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `deeplog-${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast("Tabla CSV descargada");
-  });
-
-  $("btnImportTrigger").addEventListener("click", () => $("importFile").click());
-  $("importFile").addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
+    function loadDives() {
       try {
-        const parsed = JSON.parse(String(reader.result));
-        if (!Array.isArray(parsed)) throw new Error("Formato inválido");
-        dives = parsed;
-        saveDives();
-        renderStats();
-        renderList();
-        showToast(`Importadas ${dives.length} inmersiones`);
-      } catch {
-        showToast("Archivo JSON no válido");
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw === null) {
+          dives = SAMPLE_DIVES;
+          saveDives();
+        } else {
+          const parsed = JSON.parse(raw);
+          dives = Array.isArray(parsed) ? parsed : [];
+        }
+      } catch (err) {
+        console.error(err);
+        dives = [];
       }
-      e.target.value = "";
-    };
-    reader.readAsText(file);
-  });
+    }
 
-  loadDives();
-  renderStats();
-  renderList();
-})();
-</script>
+    function saveDives() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dives));
+    }
+
+    function formatDate(iso) {
+      if (!iso) return "—";
+      const [y, m, d] = iso.split("-");
+      if (!y || !m || !d) return iso;
+      return `${d}/${m}/${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderStats() {
+      const count = dives.length;
+      els.statCount.textContent = count;
+
+      if (count === 0) {
+        els.statLastDate.textContent = "Nessuna registrazione";
+        els.statTime.textContent = "0 min";
+        els.statAvgTime.textContent = "Media: 0 min";
+        els.statMaxDepth.textContent = "0 m";
+        els.statAvgDepth.textContent = "Media: 0 m";
+        els.statMinTemp.textContent = "—";
+        els.statSites.textContent = "0 siti unici";
+        return;
+      }
+
+      const sortedByDate = [...dives].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      els.statLastDate.textContent = `Ultima: ${formatDate(sortedByDate[0].date)}`;
+
+      const totalMin = dives.reduce((acc, d) => acc + (Number(d.duration) || 0), 0);
+      const avgMin = Math.round(totalMin / count);
+      els.statTime.textContent = totalMin >= 60
+        ? `${Math.floor(totalMin / 60)}h ${totalMin % 60}m`
+        : `${totalMin} min`;
+      els.statAvgTime.textContent = `Media: ${avgMin} min`;
+
+      const depths = dives.map(d => Number(d.maxDepth) || 0);
+      const maxDepth = Math.max(...depths);
+      const avgDepth = (depths.reduce((a, b) => a + b, 0) / count).toFixed(1);
+      els.statMaxDepth.textContent = `${maxDepth} m`;
+      els.statAvgDepth.textContent = `Media: ${avgDepth} m`;
+
+      const temps = dives
+        .map(d => d.waterTemp)
+        .filter(t => t !== "" && t !== null && t !== undefined && !Number.isNaN(Number(t)))
+        .map(Number);
+
+      els.statMinTemp.textContent = temps.length ? `${Math.min(...temps)} °C` : "—";
+
+      const uniqueSites = new Set(
+        dives.map(d => (d.site || "").trim().toLowerCase()).filter(Boolean)
+      );
+      els.statSites.textContent = `${uniqueSites.size} ${uniqueSites.size === 1 ? "sito unico" : "siti unici"}`;
+    }
+
+    function getFilteredDives() {
+      const q = els.searchInput.value.trim().toLowerCase();
+      const type = els.typeFilter.value;
+      const sort = els.sortSelect.value;
+
+      let list = dives.filter(d => {
+        if (type && d.diveType !== type) return false;
+        if (!q) return true;
+        const haystack = [
+          d.site,
+          d.location,
+          d.diveType,
+          d.gas,
+          d.buddy,
+          d.notes
+        ].join(" ").toLowerCase();
+        return haystack.includes(q);
+      });
+
+      list.sort((a, b) => {
+        switch (sort) {
+          case "date_asc":
+            return (a.date || "").localeCompare(b.date || "");
+          case "depth_desc":
+            return (Number(b.maxDepth) || 0) - (Number(a.maxDepth) || 0);
+          case "duration_desc":
+            return (Number(b.duration) || 0) - (Number(a.duration) || 0);
+          case "date_desc":
+          default:
+            return (b.date || "").localeCompare(a.date || "");
+        }
+      });
+
+      return list;
+    }
+
+    function renderDives() {
+      renderStats();
+      const filtered = getFilteredDives();
+
+      if (filtered.length === 0) {
+        const hasAny = dives.length > 0;
+        els.diveList.innerHTML = `
+          <div class="empty">
+            <h2>${hasAny ? "Nessuna immersione corrisponde al filtro" : "Non hai ancora immersioni registrate"}</h2>
+            <p>${hasAny ? "Prova a modificare la ricerca o il filtro per tipo." : "Tocca «+ Nuova immersione» per aggiungere la tua prima immersione."}</p>
+            ${hasAny ? "" : `<button type="button" class="btn btn-primary" id="btnEmptyAdd">＋ Aggiungi prima immersione</button>`}
+          </div>
+        `;
+        const emptyBtn = document.getElementById("btnEmptyAdd");
+        if (emptyBtn) emptyBtn.addEventListener("click", () => openModal());
+        return;
+      }
+
+      const chronological = [...dives].sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+      const numberMap = new Map();
+      chronological.forEach((d, idx) => numberMap.set(d.id, idx + 1));
+
+      els.diveList.innerHTML = filtered.map(d => {
+        const diveNumber = numberMap.get(d.id) || "—";
+        const barUsed = (d.barStart !== "" && d.barEnd !== "" && d.barStart != null && d.barEnd != null)
+          ? `${Number(d.barStart) - Number(d.barEnd)} bar (${d.barStart}→${d.barEnd})`
+          : (d.barStart ? `${d.barStart} bar` : "—");
+
+        return `
+          <article class="dive-card">
+            <div class="dive-top">
+              <div>
+                <div class="dive-num">IMMERSIONE #${diveNumber} • ${formatDate(d.date)}</div>
+                <h3 class="dive-site">${escapeHtml(d.site)}</h3>
+                ${d.location ? `<div class="dive-meta">📍 ${escapeHtml(d.location)}</div>` : ""}
+              </div>
+              <div class="badges">
+                <span class="badge">${escapeHtml(d.diveType || "Ricreativa")}</span>
+                ${d.gas ? `<span class="badge muted">${escapeHtml(d.gas)}</span>` : ""}
+              </div>
+            </div>
+
+            <div class="metrics">
+              <div class="metric">
+                <span>Profondità max</span>
+                <strong>${escapeHtml(d.maxDepth)} m</strong>
+              </div>
+              <div class="metric">
+                <span>Durata</span>
+                <strong>${escapeHtml(d.duration)} min</strong>
+              </div>
+              <div class="metric">
+                <span>Temperatura</span>
+                <strong>${d.waterTemp !== "" && d.waterTemp != null ? `${escapeHtml(d.waterTemp)} °C` : "—"}</strong>
+              </div>
+              <div class="metric">
+                <span>Consumo / Aria</span>
+                <strong>${escapeHtml(barUsed)}</strong>
+              </div>
+            </div>
+
+            ${d.notes ? `<p class="dive-notes">${escapeHtml(d.notes)}</p>` : ""}
+
+            <div class="dive-footer">
+              <div class="dive-tags">
+                ${d.buddy ? `🤿 ${escapeHtml(d.buddy)}` : ""}
+                ${d.visibility ? `${d.buddy ? " • " : ""}👁️ Vis. ${escapeHtml(d.visibility)} m` : ""}
+              </div>
+              <div class="dive-actions">
+                <button type="button" class="btn-ghost" onclick="editDive('${d.id}')">Modifica</button>
+                <button type="button" class="btn-danger" onclick="deleteDive('${d.id}')">Elimina</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openModal(dive = null) {
+      els.diveForm.reset();
+      if (dive) {
+        els.modalTitle.textContent = "Modifica immersione";
+        els.diveId.value = dive.id;
+        els.date.value = dive.date || "";
+        els.site.value = dive.site || "";
+        els.location.value = dive.location || "";
+        els.diveType.value = dive.diveType || "Ricreativa";
+        els.maxDepth.value = dive.maxDepth ?? "";
+        els.duration.value = dive.duration ?? "";
+        els.waterTemp.value = dive.waterTemp ?? "";
+        els.gas.value = dive.gas || "Aria";
+        els.barStart.value = dive.barStart ?? "";
+        els.barEnd.value = dive.barEnd ?? "";
+        els.visibility.value = dive.visibility ?? "";
+        els.buddy.value = dive.buddy || "";
+        els.notes.value = dive.notes || "";
+      } else {
+        els.modalTitle.textContent = "Nuova immersione";
+        els.diveId.value = "";
+        els.date.value = new Date().toISOString().slice(0, 10);
+        els.gas.value = "Aria";
+      }
+      els.modalBackdrop.classList.add("open");
+      setTimeout(() => els.site.focus(), 60);
+    }
+
+    function closeModal() {
+      els.modalBackdrop.classList.remove("open");
+    }
+
+    window.editDive = function(id) {
+      const found = dives.find(d => d.id === id);
+      if (found) openModal(found);
+    };
+
+    window.deleteDive = function(id) {
+      const found = dives.find(d => d.id === id);
+      const label = found ? `«${found.site}»` : "questa immersione";
+      if (!confirm(`Vuoi eliminare ${label}?`)) return;
+      dives = dives.filter(d => d.id !== id);
+      saveDives();
+      renderDives();
+      showToast("Immersione eliminata");
+    };
+
+    els.diveForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = els.diveId.value || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
+      const entry = {
+        id,
+        date: els.date.value,
+        site: els.site.value.trim(),
+        location: els.location.value.trim(),
+        diveType: els.diveType.value,
+        maxDepth: Number(els.maxDepth.value),
+        duration: Number(els.duration.value),
+        waterTemp: els.waterTemp.value === "" ? "" : Number(els.waterTemp.value),
+        gas: els.gas.value.trim() || "Aria",
+        barStart: els.barStart.value === "" ? "" : Number(els.barStart.value),
+        barEnd: els.barEnd.value === "" ? "" : Number(els.barEnd.value),
+        visibility: els.visibility.value === "" ? "" : Number(els.visibility.value),
+        buddy: els.buddy.value.trim(),
+        notes: els.notes.value.trim()
+      };
+
+      const idx = dives.findIndex(d => d.id === id);
+      if (idx >= 0) {
+        dives[idx] = entry;
+        showToast("Immersione aggiornata");
+      } else {
+        dives.push(entry);
+        showToast("Immersione salvata");
+      }
+
+      saveDives();
+      renderDives();
+      closeModal();
+    });
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    els.btnExportJson.addEventListener("click", () => {
+      const payload = JSON.stringify({
+        app: "DeepLog",
+        exportedAt: new Date().toISOString(),
+        dives
+      }, null, 2);
+      downloadFile(`deeplog-backup-${new Date().toISOString().slice(0, 10)}.json`, payload, "application/json");
+      showToast("Backup JSON esportato");
+    });
+
+    els.btnExportCsv.addEventListener("click", () => {
+      const headers = [
+        "Data", "Localita", "Zona", "Tipo", "Profondita_Max_m", "Durata_min",
+        "Temp_Acqua_C", "Gas", "Bar_Iniziali", "Bar_Finali", "Visibilita_m", "Compagno_Centro", "Note"
+      ];
+      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const rows = dives.map(d => [
+        d.date, d.site, d.location, d.diveType, d.maxDepth, d.duration,
+        d.waterTemp, d.gas, d.barStart, d.barEnd, d.visibility, d.buddy, d.notes
+      ].map(csvEscape).join(","));
+
+      const csv = "\uFEFF" + [headers.map(csvEscape).join(","), ...rows].join("\n");
+      downloadFile(`deeplog-immersioni-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8;");
+      showToast("CSV esportato per Excel");
+    });
+
+    els.btnImportTrigger.addEventListener("click", () => els.importFile.click());
+
+    els.importFile.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        const imported = Array.isArray(data) ? data : (Array.isArray(data.dives) ? data.dives : null);
+        if (!imported) throw new Error("Formato non valido");
+
+        const cleaned = imported
+          .filter(item => item && item.site)
+          .map(item => ({
+            id: item.id || (crypto.randomUUID ? crypto.randomUUID() : String(Math.random())),
+            date: item.date || new Date().toISOString().slice(0, 10),
+            site: String(item.site),
+            location: item.location ? String(item.location) : "",
+            diveType: item.diveType ? String(item.diveType) : "Ricreativa",
+            maxDepth: Number(item.maxDepth) || 0,
+            duration: Number(item.duration) || 0,
+            waterTemp: item.waterTemp === "" || item.waterTemp == null ? "" : Number(item.waterTemp),
+            gas: item.gas ? String(item.gas) : "Aria",
+            barStart: item.barStart === "" || item.barStart == null ? "" : Number(item.barStart),
+            barEnd: item.barEnd === "" || item.barEnd == null ? "" : Number(item.barEnd),
+            visibility: item.visibility === "" || item.visibility == null ? "" : Number(item.visibility),
+            buddy: item.buddy ? String(item.buddy) : "",
+            notes: item.notes ? String(item.notes) : ""
+          }));
+
+        const merge = confirm(
+          `Trovate ${cleaned.length} immersioni nel file.\n\nOK = Unisci alle immersioni attuali\nAnnulla = Sostituisci tutte le immersioni attuali`
+        );
+
+        if (merge) {
+          const existingIds = new Set(dives.map(d => d.id));
+          cleaned.forEach(item => {
+            if (existingIds.has(item.id)) {
+              item.id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+            }
+            dives.push(item);
+          });
+        } else {
+          dives = cleaned;
+        }
+
+        saveDives();
+        renderDives();
+        showToast("Importazione completata");
+      } catch (err) {
+        alert("Impossibile importare il file. Assicurati che sia un backup JSON valido di DeepLog.");
+      } finally {
+        e.target.value = "";
+      }
+    });
+
+    els.btnNewDive.addEventListener("click", () => openModal());
+    els.btnCloseModal.addEventListener("click", closeModal);
+    els.btnCancel.addEventListener("click", closeModal);
+    els.modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.modalBackdrop) closeModal();
+    });
+
+    els.searchInput.addEventListener("input", renderDives);
+    els.typeFilter.addEventListener("change", renderDives);
+    els.sortSelect.addEventListener("change", renderDives);
+
+    loadDives();
+    renderDives();
+  </script>
 </body>
 </html>
